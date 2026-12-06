@@ -1,0 +1,968 @@
+name: Build Slid3r PowerPlayer APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Generate Android Audio Player Project
+        run: |
+          mkdir -p app/src/main/java/com/slid3r/powerplayer
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+
+          cat << 'EOF' > settings.gradle.kts
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "Slid3rPowerPlayer"
+          include(":app")
+          EOF
+
+          cat << 'EOF' > build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+
+          cat << 'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.slid3r.powerplayer"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.slid3r.powerplayer"
+                  minSdk = 29
+                  targetSdk = 34
+                  versionCode = 2
+                  versionName = "1.1-DSP"
+              }
+
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                  }
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("com.google.android.material:material:1.12.0")
+              implementation("androidx.media3:media3-exoplayer:1.4.1")
+              implementation("androidx.media3:media3-session:1.4.1")
+          }
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          EOF
+
+          cat << 'EOF' > app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">PowerPlayer DSP</string>
+          </resources>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_background.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#11151C"
+                  android:pathData="M0,0h108v108h-108z" />
+              <path
+                  android:fillColor="#1A202C"
+                  android:pathData="M54,14A40,40 0 1,1 54,94A40,40 0 1,1 54,14Z" />
+              <path
+                  android:strokeColor="#2C3545"
+                  android:strokeWidth="1.5"
+                  android:fillColor="#00000000"
+                  android:pathData="M54,18A36,36 0 1,1 54,90A36,36 0 1,1 54,18Z" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/drawable/ic_launcher_foreground.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <!-- Outer amber DSP arc -->
+              <path
+                  android:strokeColor="#F59E0B"
+                  android:strokeWidth="3.2"
+                  android:strokeLineCap="round"
+                  android:fillColor="#00000000"
+                  android:pathData="M31,73 A30,30 0 1,1 77,73" />
+              <!-- Inner dark dial plate -->
+              <path
+                  android:fillColor="#151922"
+                  android:pathData="M54,30A24,24 0 1,1 54,78A24,24 0 1,1 54,30Z" />
+              <!-- Equalizer bars inside dial -->
+              <path
+                  android:fillColor="#38BDF8"
+                  android:pathData="M41,49h3v10h-3z" />
+              <path
+                  android:fillColor="#F59E0B"
+                  android:pathData="M46.5,43h3v22h-3z" />
+              <path
+                  android:fillColor="#FBBF24"
+                  android:pathData="M52,39h4v30h-4z" />
+              <path
+                  android:fillColor="#F59E0B"
+                  android:pathData="M58.5,44h3v20h-3z" />
+              <path
+                  android:fillColor="#38BDF8"
+                  android:pathData="M64,48h3v12h-3z" />
+          </vector>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:label="@string/app_name"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.Material3.Dark.NoActionBar">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/slid3r/powerplayer/AudioTrackItem.kt
+          package com.slid3r.powerplayer
+
+          import android.net.Uri
+
+          data class AudioTrackItem(
+              val id: Long,
+              val title: String,
+              val artist: String,
+              val folderName: String,
+              val durationMs: Long,
+              val uri: Uri,
+              val albumArtUri: Uri
+          )
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/slid3r/powerplayer/DspEngine.kt
+          package com.slid3r.powerplayer
+
+          import android.content.Context
+          import android.content.Intent
+          import android.media.AudioManager
+          import android.media.audiofx.AudioEffect
+          import android.media.audiofx.BassBoost
+          import android.media.audiofx.DynamicsProcessing
+          import android.media.audiofx.Virtualizer
+          import android.os.Build
+
+          class DspEngine(private val context: Context) {
+
+              private var dynamics: DynamicsProcessing? = null
+              private var bassBoost: BassBoost? = null
+              private var virtualizer: Virtualizer? = null
+
+              val bandFrequencies = floatArrayOf(
+                  31f, 62f, 125f, 250f, 500f,
+                  1000f, 2000f, 4000f, 8000f, 16000f
+              )
+              val bandGains = FloatArray(10) { 0f }
+              var preampDb: Float = 0f
+              var dspEnabled: Boolean = true
+
+              fun attachToSession(audioSessionId: Int) {
+                  release()
+                  if (audioSessionId == 0) return
+
+                  try {
+                      val config = DynamicsProcessing.Config.Builder(
+                          DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
+                          2,
+                          true,
+                          10,
+                          false,
+                          0,
+                          false,
+                          0,
+                          true
+                      ).build()
+
+                      dynamics = DynamicsProcessing(0, audioSessionId, config).apply {
+                          enabled = dspEnabled
+                          setInputGainAllChannelsTo(preampDb)
+                          val limiter = DynamicsProcessing.Limiter(
+                              true, true, 0, 1f, 60f, 10f, -0.5f, 0f
+                          )
+                          setLimiterAllChannelsTo(limiter)
+                      }
+                      applyAllBands()
+                  } catch (_: Exception) {}
+
+                  try {
+                      bassBoost = BassBoost(0, audioSessionId).apply {
+                          enabled = dspEnabled
+                      }
+                  } catch (_: Exception) {}
+
+                  try {
+                      virtualizer = Virtualizer(0, audioSessionId).apply {
+                          enabled = dspEnabled
+                      }
+                  } catch (_: Exception) {}
+              }
+
+              fun setEnabled(enabled: Boolean) {
+                  dspEnabled = enabled
+                  try { dynamics?.enabled = enabled } catch (_: Exception) {}
+                  try { bassBoost?.enabled = enabled } catch (_: Exception) {}
+                  try { virtualizer?.enabled = enabled } catch (_: Exception) {}
+              }
+
+              fun setPreamp(db: Float) {
+                  preampDb = db
+                  try {
+                      dynamics?.setInputGainAllChannelsTo(db)
+                  } catch (_: Exception) {}
+              }
+
+              fun setBandGain(bandIndex: Int, gainDb: Float) {
+                  if (bandIndex !in 0..9) return
+                  bandGains[bandIndex] = gainDb
+                  try {
+                      val band = DynamicsProcessing.EqBand(true, bandFrequencies[bandIndex], gainDb)
+                      dynamics?.setPreEqBandAllChannelsTo(bandIndex, band)
+                  } catch (_: Exception) {}
+              }
+
+              private fun applyAllBands() {
+                  for (i in 0..9) {
+                      setBandGain(i, bandGains[i])
+                  }
+              }
+
+              fun setBassStrength(strength: Short) {
+                  try {
+                      if (bassBoost?.strengthSupported == true) {
+                          bassBoost?.setStrength(strength)
+                      }
+                  } catch (_: Exception) {}
+              }
+
+              fun setVirtualizerStrength(strength: Short) {
+                  try {
+                      if (virtualizer?.strengthSupported == true) {
+                          virtualizer?.setStrength(strength)
+                      }
+                  } catch (_: Exception) {}
+              }
+
+              fun getDolbyAndSpatialStatus(): String {
+                  val am = context.getSystemService(AudioManager::class.java)
+                  val spatialInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2 && am != null) {
+                      val sp = am.spatializer
+                      "Spatializer: ${if (sp.isEnabled) "ON" else "OFF"} (Available: ${sp.isAvailable})"
+                  } else {
+                      "Spatializer: Android 13+ API"
+                  }
+                  return "Dolby Audio Session Ready | $spatialInfo"
+              }
+
+              fun buildSystemDolbyIntent(audioSessionId: Int, packageName: String): Intent {
+                  return Intent(AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL).apply {
+                      putExtra(AudioEffect.EXTRA_AUDIO_SESSION, audioSessionId)
+                      putExtra(AudioEffect.EXTRA_PACKAGE_NAME, packageName)
+                      putExtra(AudioEffect.EXTRA_CONTENT_TYPE, AudioEffect.CONTENT_TYPE_MUSIC)
+                  }
+              }
+
+              fun release() {
+                  try { dynamics?.release() } catch (_: Exception) {}
+                  try { bassBoost?.release() } catch (_: Exception) {}
+                  try { virtualizer?.release() } catch (_: Exception) {}
+                  dynamics = null
+                  bassBoost = null
+                  virtualizer = null
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/slid3r/powerplayer/MainActivity.kt
+          package com.slid3r.powerplayer
+
+          import android.Manifest
+          import android.content.ContentUris
+          import android.content.pm.PackageManager
+          import android.graphics.Color
+          import android.graphics.Typeface
+          import android.graphics.drawable.GradientDrawable
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.os.Handler
+          import android.os.Looper
+          import android.provider.MediaStore
+          import android.text.TextUtils
+          import android.view.Gravity
+          import android.view.View
+          import android.widget.*
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.content.ContextCompat
+          import androidx.media3.common.AudioAttributes
+          import androidx.media3.common.C
+          import androidx.media3.common.MediaItem
+          import androidx.media3.common.Player
+          import androidx.media3.exoplayer.ExoPlayer
+          import java.io.File
+          import java.util.Locale
+
+          class MainActivity : AppCompatActivity() {
+
+              private lateinit var player: ExoPlayer
+              private lateinit var dsp: DspEngine
+
+              private val allTracks = mutableListOf<AudioTrackItem>()
+              private val visibleTracks = mutableListOf<AudioTrackItem>()
+              private var currentFolder: String? = null
+              private var currentIndex = -1
+
+              private lateinit var playerTab: LinearLayout
+              private lateinit var libraryTab: LinearLayout
+              private lateinit var dspTab: LinearLayout
+
+              private lateinit var tvTitle: TextView
+              private lateinit var tvArtist: TextView
+              private lateinit var tvTimeCurrent: TextView
+              private lateinit var tvTimeTotal: TextView
+              private lateinit var seekProgress: SeekBar
+              private lateinit var btnPlayPause: Button
+              private lateinit var tvDolbyStatus: TextView
+              private lateinit var listView: ListView
+              private lateinit var tvFolderHeader: TextView
+
+              private val uiHandler = Handler(Looper.getMainLooper())
+              private var isUserSeeking = false
+
+              private val progressRunnable = object : Runnable {
+                  override fun run() {
+                      if (::player.isInitialized && player.isPlaying && !isUserSeeking) {
+                          val pos = player.currentPosition
+                          val dur = player.duration.coerceAtLeast(1L)
+                          seekProgress.max = dur.toInt()
+                          seekProgress.progress = pos.toInt()
+                          tvTimeCurrent.text = formatTime(pos)
+                          tvTimeTotal.text = formatTime(dur)
+                      }
+                      uiHandler.postDelayed(this, 300L)
+                  }
+              }
+
+              private val permissionLauncher = registerForActivityResult(
+                  ActivityResultContracts.RequestPermission()
+              ) { granted ->
+                  if (granted) loadAudioLibrary()
+                  else Toast.makeText(this, "Потрібен доступ до аудіофайлів", Toast.LENGTH_LONG).show()
+              }
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+
+                  dsp = DspEngine(this)
+                  initExoPlayer()
+                  buildUi()
+                  checkPermissionAndLoad()
+                  uiHandler.post(progressRunnable)
+              }
+
+              private fun initExoPlayer() {
+                  val attrs = AudioAttributes.Builder()
+                      .setUsage(C.USAGE_MEDIA)
+                      .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                      .build()
+
+                  player = ExoPlayer.Builder(this)
+                      .setAudioAttributes(attrs, true)
+                      .setHandleAudioBecomingNoisy(true)
+                      .build()
+
+                  player.addListener(object : Player.Listener {
+                      override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                          dsp.attachToSession(audioSessionId)
+                          updateDolbyLabel()
+                      }
+
+                      override fun onIsPlayingChanged(isPlaying: Boolean) {
+                          btnPlayPause.text = if (isPlaying) "PAUSE" else "PLAY"
+                      }
+
+                      override fun onPlaybackStateChanged(state: Int) {
+                          if (state == Player.STATE_ENDED) {
+                              playNext()
+                          }
+                      }
+                  })
+
+                  if (player.audioSessionId != 0) {
+                      dsp.attachToSession(player.audioSessionId)
+                  }
+              }
+
+              private fun buildUi() {
+                  val root = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setBackgroundColor(Color.parseColor("#0D0F12"))
+                      setPadding(36, 48, 36, 28)
+                  }
+
+                  val topBar = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      gravity = Gravity.CENTER_VERTICAL
+                      setPadding(0, 0, 0, 20)
+                  }
+
+                  val brand = TextView(this).apply {
+                      text = "POWERPLAYER // DSP + DOLBY"
+                      setTextColor(Color.parseColor("#F59E0B"))
+                      textSize = 13f
+                      typeface = Typeface.DEFAULT_BOLD
+                      layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                  }
+
+                  tvDolbyStatus = TextView(this).apply {
+                      text = "DOLBY READY"
+                      setTextColor(Color.parseColor("#38BDF8"))
+                      textSize = 11f
+                      typeface = Typeface.DEFAULT_BOLD
+                  }
+
+                  topBar.addView(brand)
+                  topBar.addView(tvDolbyStatus)
+                  root.addView(topBar)
+
+                  val tabBar = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      setPadding(0, 0, 0, 24)
+                  }
+
+                  val btnTabPlayer = makeTabButton("ПЛЕЄР") { showTab(0) }
+                  val btnTabLibrary = makeTabButton("ПАПКИ / ТРЕКИ") { showTab(1) }
+                  val btnTabDsp = makeTabButton("DSP / DOLBY") { showTab(2) }
+
+                  tabBar.addView(btnTabPlayer)
+                  tabBar.addView(btnTabLibrary)
+                  tabBar.addView(btnTabDsp)
+                  root.addView(tabBar)
+
+                  playerTab = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      gravity = Gravity.CENTER_HORIZONTAL
+                      layoutParams = LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+                      )
+                  }
+
+                  val artBox = TextView(this).apply {
+                      text = "HI-RES AUDIO\n24-BIT / 96KHZ DSP"
+                      gravity = Gravity.CENTER
+                      setTextColor(Color.parseColor("#94A3B8"))
+                      textSize = 14f
+                      typeface = Typeface.DEFAULT_BOLD
+                      background = GradientDrawable().apply {
+                          setColor(Color.parseColor("#171B22"))
+                          cornerRadius = 36f
+                          setStroke(2, Color.parseColor("#2A313D"))
+                      }
+                      layoutParams = LinearLayout.LayoutParams(620, 620).apply {
+                          topMargin = 24
+                          bottomMargin = 36
+                      }
+                  }
+
+                  tvTitle = TextView(this).apply {
+                      text = "Обери трек у вкладці Папки"
+                      setTextColor(Color.WHITE)
+                      textSize = 20f
+                      typeface = Typeface.DEFAULT_BOLD
+                      maxLines = 1
+                      ellipsize = TextUtils.TruncateAt.END
+                      gravity = Gravity.CENTER
+                  }
+
+                  tvArtist = TextView(this).apply {
+                      text = "PowerPlayer Audio Engine"
+                      setTextColor(Color.parseColor("#94A3B8"))
+                      textSize = 14f
+                      maxLines = 1
+                      gravity = Gravity.CENTER
+                      setPadding(0, 8, 0, 32)
+                  }
+
+                  seekProgress = SeekBar(this).apply {
+                      layoutParams = LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT,
+                          LinearLayout.LayoutParams.WRAP_CONTENT
+                      )
+                      setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                          override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                              if (fromUser) tvTimeCurrent.text = formatTime(progress.toLong())
+                          }
+                          override fun onStartTrackingTouch(sb: SeekBar?) { isUserSeeking = true }
+                          override fun onStopTrackingTouch(sb: SeekBar?) {
+                              isUserSeeking = false
+                              player.seekTo(sb?.progress?.toLong() ?: 0L)
+                          }
+                      })
+                  }
+
+                  val timeRow = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      setPadding(8, 4, 8, 28)
+                  }
+                  tvTimeCurrent = TextView(this).apply {
+                      text = "00:00"
+                      setTextColor(Color.parseColor("#94A3B8"))
+                      textSize = 12f
+                      layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                  }
+                  tvTimeTotal = TextView(this).apply {
+                      text = "00:00"
+                      setTextColor(Color.parseColor("#94A3B8"))
+                      textSize = 12f
+                  }
+                  timeRow.addView(tvTimeCurrent)
+                  timeRow.addView(tvTimeTotal)
+
+                  val controls = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      gravity = Gravity.CENTER
+                  }
+                  val btnPrev = makeControlButton("<< PREV") { playPrevious() }
+                  btnPlayPause = makeControlButton("PLAY") {
+                      if (player.isPlaying) player.pause() else player.play()
+                  }
+                  val btnNext = makeControlButton("NEXT >>") { playNext() }
+
+                  controls.addView(btnPrev)
+                  controls.addView(btnPlayPause)
+                  controls.addView(btnNext)
+
+                  playerTab.addView(artBox)
+                  playerTab.addView(tvTitle)
+                  playerTab.addView(tvArtist)
+                  playerTab.addView(seekProgress)
+                  playerTab.addView(timeRow)
+                  playerTab.addView(controls)
+
+                  libraryTab = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      visibility = View.GONE
+                      layoutParams = LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+                      )
+                  }
+
+                  val folderControls = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      gravity = Gravity.CENTER_VERTICAL
+                      setPadding(0, 0, 0, 16)
+                  }
+                  tvFolderHeader = TextView(this).apply {
+                      text = "Усі папки"
+                      setTextColor(Color.WHITE)
+                      textSize = 16f
+                      typeface = Typeface.DEFAULT_BOLD
+                      layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                  }
+                  val btnAllFolders = makeSmallButton("Список папок") { showFoldersList() }
+                  val btnAllSongs = makeSmallButton("Усі треки") { showAllTracks() }
+                  folderControls.addView(tvFolderHeader)
+                  folderControls.addView(btnAllFolders)
+                  folderControls.addView(btnAllSongs)
+
+                  listView = ListView(this).apply {
+                      dividerHeight = 1
+                  }
+
+                  libraryTab.addView(folderControls)
+                  libraryTab.addView(listView)
+
+                  val dspScroll = ScrollView(this).apply {
+                      layoutParams = LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+                      )
+                      visibility = View.GONE
+                  }
+                  dspTab = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                  }
+
+                  val dspHeaderRow = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL
+                      gravity = Gravity.CENTER_VERTICAL
+                      setPadding(0, 0, 0, 16)
+                  }
+                  val swDsp = Switch(this).apply {
+                      text = "DSP Процесор (10-Band EQ + Limiter)"
+                      isChecked = true
+                      setTextColor(Color.WHITE)
+                      textSize = 15f
+                      setOnCheckedChangeListener { _, isChecked -> dsp.setEnabled(isChecked) }
+                  }
+                  dspHeaderRow.addView(swDsp)
+                  dspTab.addView(dspHeaderRow)
+
+                  val btnDolbyPanel = Button(this).apply {
+                      text = "Відкрити системний Dolby Atmos (OnePlus)"
+                      setBackgroundColor(Color.parseColor("#0284C7"))
+                      setTextColor(Color.WHITE)
+                      setOnClickListener {
+                          try {
+                              val intent = dsp.buildSystemDolbyIntent(player.audioSessionId, packageName)
+                              startActivity(intent)
+                          } catch (_: Exception) {
+                              Toast.makeText(this@MainActivity, "Системну панель Dolby не знайдено", Toast.LENGTH_SHORT).show()
+                          }
+                      }
+                  }
+                  dspTab.addView(btnDolbyPanel)
+
+                  dspTab.addView(makeSliderRow("Preamp (Підсилення)", -12, 12, 0) { value ->
+                      dsp.setPreamp(value.toFloat())
+                  })
+                  dspTab.addView(makeSliderRow("Bass Boost (Суббас)", 0, 1000, 0) { value ->
+                      dsp.setBassStrength(value.toShort())
+                  })
+                  dspTab.addView(makeSliderRow("Stereo Expand / Virtualizer", 0, 1000, 0) { value ->
+                      dsp.setVirtualizerStrength(value.toShort())
+                  })
+
+                  val eqLabels = arrayOf("31Hz", "62Hz", "125Hz", "250Hz", "500Hz", "1kHz", "2kHz", "4kHz", "8kHz", "16kHz")
+                  for (i in eqLabels.indices) {
+                      dspTab.addView(makeSliderRow("EQ ${eqLabels[i]}", -15, 15, 0) { db ->
+                          dsp.setBandGain(i, db.toFloat())
+                      })
+                  }
+
+                  dspScroll.addView(dspTab)
+
+                  root.addView(playerTab)
+                  root.addView(libraryTab)
+                  root.addView(dspScroll)
+                  setContentView(root)
+
+                  dspTab.tag = dspScroll
+              }
+
+              private fun showTab(index: Int) {
+                  val dspScroll = dspTab.tag as View
+                  playerTab.visibility = if (index == 0) View.VISIBLE else View.GONE
+                  libraryTab.visibility = if (index == 1) View.VISIBLE else View.GONE
+                  dspScroll.visibility = if (index == 2) View.VISIBLE else View.GONE
+                  if (index == 2) updateDolbyLabel()
+              }
+
+              private fun updateDolbyLabel() {
+                  tvDolbyStatus.text = dsp.getDolbyAndSpatialStatus()
+              }
+
+              private fun makeTabButton(label: String, onClick: () -> Unit): Button {
+                  return Button(this).apply {
+                      text = label
+                      textSize = 12f
+                      setTextColor(Color.WHITE)
+                      setBackgroundColor(Color.parseColor("#1E242D"))
+                      layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                          marginEnd = 8
+                      }
+                      setOnClickListener { onClick() }
+                  }
+              }
+
+              private fun makeControlButton(label: String, onClick: () -> Unit): Button {
+                  return Button(this).apply {
+                      text = label
+                      setTextColor(Color.WHITE)
+                      setBackgroundColor(Color.parseColor("#F59E0B"))
+                      layoutParams = LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.WRAP_CONTENT,
+                          LinearLayout.LayoutParams.WRAP_CONTENT
+                      ).apply {
+                          marginStart = 12
+                          marginEnd = 12
+                      }
+                      setOnClickListener { onClick() }
+                  }
+              }
+
+              private fun makeSmallButton(label: String, onClick: () -> Unit): Button {
+                  return Button(this).apply {
+                      text = label
+                      textSize = 11f
+                      setTextColor(Color.WHITE)
+                      setBackgroundColor(Color.parseColor("#262E3A"))
+                      layoutParams = LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.WRAP_CONTENT,
+                          LinearLayout.LayoutParams.WRAP_CONTENT
+                      ).apply { marginStart = 8 }
+                      setOnClickListener { onClick() }
+                  }
+              }
+
+              private fun makeSliderRow(
+                  title: String,
+                  min: Int,
+                  max: Int,
+                  initial: Int,
+                  onValueChanged: (Int) -> Unit
+              ): LinearLayout {
+                  val box = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setPadding(0, 14, 0, 10)
+                  }
+                  val label = TextView(this).apply {
+                      text = "$title: $initial"
+                      setTextColor(Color.parseColor("#CBD5E1"))
+                      textSize = 13f
+                  }
+                  val bar = SeekBar(this).apply {
+                      this.max = max - min
+                      progress = initial - min
+                      setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                          override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                              val realVal = p + min
+                              label.text = "$title: $realVal"
+                              onValueChanged(realVal)
+                          }
+                          override fun onStartTrackingTouch(sb: SeekBar?) {}
+                          override fun onStopTrackingTouch(sb: SeekBar?) {}
+                      })
+                  }
+                  box.addView(label)
+                  box.addView(bar)
+                  return box
+              }
+
+              private fun checkPermissionAndLoad() {
+                  val perm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      Manifest.permission.READ_MEDIA_AUDIO
+                  } else {
+                      Manifest.permission.READ_EXTERNAL_STORAGE
+                  }
+                  if (ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
+                      loadAudioLibrary()
+                  } else {
+                      permissionLauncher.launch(perm)
+                  }
+              }
+
+              private fun loadAudioLibrary() {
+                  allTracks.clear()
+                  val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+                  val projection = arrayOf(
+                      MediaStore.Audio.Media._ID,
+                      MediaStore.Audio.Media.TITLE,
+                      MediaStore.Audio.Media.ARTIST,
+                      MediaStore.Audio.Media.DATA,
+                      MediaStore.Audio.Media.DURATION,
+                      MediaStore.Audio.Media.ALBUM_ID
+                  )
+                  val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+                  contentResolver.query(collection, projection, selection, null, "${MediaStore.Audio.Media.TITLE} ASC")?.use { cursor ->
+                      val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+                      val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+                      val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+                      val dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
+                      val durCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+                      val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+
+                      while (cursor.moveToNext()) {
+                          val id = cursor.getLong(idCol)
+                          val title = cursor.getString(titleCol) ?: "Unknown"
+                          val artist = cursor.getString(artistCol) ?: "Unknown Artist"
+                          val path = cursor.getString(dataCol) ?: ""
+                          val folder = File(path).parentFile?.name ?: "Music"
+                          val duration = cursor.getLong(durCol)
+                          val albumId = cursor.getLong(albumCol)
+
+                          val contentUri = ContentUris.withAppendedId(collection, id)
+                          val artUri = ContentUris.withAppendedId(
+                              Uri.parse("content://media/external/audio/albumart"), albumId
+                          )
+                          allTracks.add(AudioTrackItem(id, title, artist, folder, duration, contentUri, artUri))
+                      }
+                  }
+                  showFoldersList()
+              }
+
+              private fun showFoldersList() {
+                  currentFolder = null
+                  val folders = allTracks.groupBy { it.folderName }.keys.sorted()
+                  tvFolderHeader.text = "Папки (${folders.size})"
+                  val display = folders.map { folder ->
+                      val count = allTracks.count { it.folderName == folder }
+                      "📁 $folder ($count треків)"
+                  }
+                  listView.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, display)
+                  listView.setOnItemClickListener { _, _, position, _ ->
+                      val selectedFolder = folders[position]
+                      showTracksInFolder(selectedFolder)
+                  }
+              }
+
+              private fun showTracksInFolder(folder: String) {
+                  currentFolder = folder
+                  visibleTracks.clear()
+                  visibleTracks.addAll(allTracks.filter { it.folderName == folder })
+                  tvFolderHeader.text = "📁 $folder"
+                  bindTrackAdapter()
+              }
+
+              private fun showAllTracks() {
+                  currentFolder = null
+                  visibleTracks.clear()
+                  visibleTracks.addAll(allTracks)
+                  tvFolderHeader.text = "Усі треки (${visibleTracks.size})"
+                  bindTrackAdapter()
+              }
+
+              private fun bindTrackAdapter() {
+                  val names = visibleTracks.map { "${it.title} — ${it.artist}" }
+                  listView.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, names)
+                  listView.setOnItemClickListener { _, _, position, _ ->
+                      playTrackAt(position)
+                      showTab(0)
+                  }
+              }
+
+              private fun playTrackAt(index: Int) {
+                  if (index !in visibleTracks.indices) return
+                  currentIndex = index
+                  val track = visibleTracks[index]
+                  tvTitle.text = track.title
+                  tvArtist.text = "${track.artist} • [${track.folderName}]"
+                  player.setMediaItem(MediaItem.fromUri(track.uri))
+                  player.prepare()
+                  player.play()
+              }
+
+              private fun playNext() {
+                  if (visibleTracks.isEmpty()) return
+                  val next = (currentIndex + 1) % visibleTracks.size
+                  playTrackAt(next)
+              }
+
+              private fun playPrevious() {
+                  if (visibleTracks.isEmpty()) return
+                  val prev = if (currentIndex - 1 < 0) visibleTracks.size - 1 else currentIndex - 1
+                  playTrackAt(prev)
+              }
+
+              private fun formatTime(ms: Long): String {
+                  val totalSec = (ms / 1000).coerceAtLeast(0L)
+                  val min = totalSec / 60
+                  val sec = totalSec % 60
+                  return String.format(Locale.US, "%02d:%02d", min, sec)
+              }
+
+              override fun onDestroy() {
+                  super.onDestroy()
+                  uiHandler.removeCallbacks(progressRunnable)
+                  dsp.release()
+                  player.release()
+              }
+          }
+          EOF
+
+      - name: Setup Gradle Wrapper
+        run: gradle wrapper --gradle-version 8.7 --distribution-type bin
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: slid3r-powerplayer-dsp-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
